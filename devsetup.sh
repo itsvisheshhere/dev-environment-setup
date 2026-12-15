@@ -151,12 +151,20 @@ done
 if [[ "$MODE" == "full" ]]; then
   install_docker
   install_rustup
-  brew tap mongodb/brew
-brew install mongodb-community
-brew services start mongodb-community
-
-python3 -m venv .venv && source .venv/bin/activate
-pip install fastapi "uvicorn[standard]" pymongo pydantic
+  if [[ "$DRY_RUN" == true ]]; then
+    if [[ "$PKG_MANAGER" == brew ]]; then
+      echo "[DRY-RUN] would install and start MongoDB Community"
+    fi
+    echo "[DRY-RUN] would create .venv and install FastAPI dependencies"
+    exit 0
+  fi
+  if [[ "$PKG_MANAGER" == brew ]]; then
+    brew tap mongodb/brew
+    brew install mongodb-community
+    brew services start mongodb-community
+  fi
+  python3 -m venv .venv
+  .venv/bin/python -m pip install fastapi "uvicorn[standard]" pymongo pydantic
 fi
 
 echo -e "${GREEN}Setup complete.${NC}"
